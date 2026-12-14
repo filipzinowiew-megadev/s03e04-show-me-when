@@ -19,6 +19,13 @@
       <p data-testid="error" role="alert" hidden></p>
       <ul data-testid="incident-list" class="list"></ul>
     </main>
+    <dialog data-testid="confirm" aria-labelledby="confirm-message">
+      <p id="confirm-message" data-testid="confirm-message">Confirm acknowledgement for this incident?</p>
+      <div class="confirm-actions">
+        <button data-testid="confirm-cancel" type="button">Cancel</button>
+        <button data-testid="confirm-ack" type="button">Confirm Ack</button>
+      </div>
+    </dialog>
     <footer>sched-prod incident board · build <span data-testid="build-sha">5876e649c171c2533e3faf1e6a62127dc1c8223e</span></footer>
   </body>
 </html>

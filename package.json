@@ -1,0 +1,12 @@
+{
+  "name": "sched-prod-incident-board",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "npx --yes serve@14.2.4 app",
+    "check": "node --check app/app.js && node --check app/api.js"
+  },
+  "devDependencies": {
+    "playwright": "1.64.1"
+  }
+}

@@ -4,6 +4,10 @@ const list = document.querySelector('[data-testid="incident-list"]');
 const loader = document.querySelector('[data-testid="loader"]');
 const empty = document.querySelector('[data-testid="empty"]');
 const error = document.querySelector('[data-testid="error"]');
+const confirmDialog = document.querySelector('[data-testid="confirm"]');
+const confirmMessage = document.querySelector('[data-testid="confirm-message"]');
+const confirmAckButton = document.querySelector('[data-testid="confirm-ack"]');
+const confirmCancelButton = document.querySelector('[data-testid="confirm-cancel"]');
 const buildSha = document.querySelector('meta[name="build"]').content;
 document.querySelector('[data-testid="build-sha"]').textContent = buildSha;
 
@@ -13,6 +17,7 @@ const pendingAcks = new Set();
 let loaded = false;
 let refreshing = false;
 let rendered = false;
+let confirmingId = null;
 
 const EU_LOCALES = new Set([
   'AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE',
@@ -111,11 +116,33 @@ async function refresh() {
   }
 }
 
-list.addEventListener('click', async (event) => {
+list.addEventListener('click', (event) => {
   const button = event.target.closest('[data-testid="ack"]');
   if (!button || !list.contains(button)) return;
   const id = button.dataset.id;
-  if (pendingAcks.has(id) || ackedIds.has(id)) return;
+  if (confirmDialog.open || pendingAcks.has(id) || ackedIds.has(id)) return;
+
+  confirmingId = id;
+  confirmMessage.textContent = `Confirm acknowledgement for incident ${id}?`;
+  confirmDialog.showModal();
+});
+
+confirmCancelButton.addEventListener('click', () => {
+  confirmingId = null;
+  confirmDialog.close();
+});
+
+confirmDialog.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  confirmingId = null;
+  confirmDialog.close();
+});
+
+confirmAckButton.addEventListener('click', async () => {
+  const id = confirmingId;
+  confirmingId = null;
+  confirmDialog.close();
+  if (!id || pendingAcks.has(id) || ackedIds.has(id)) return;
 
   pendingAcks.add(id);
   render();

@@ -53,14 +53,16 @@ function render() {
   const incidents = [...incidentsById.values()].sort((a, b) =>
     Date.parse(b.openedAt) - Date.parse(a.openedAt) || String(b.id).localeCompare(String(a.id)),
   );
-  const fragment = document.createDocumentFragment();
+  const rows = [...list.querySelectorAll('[data-testid="incident-row"]')];
 
-  for (const incident of incidents) {
-    const row = document.createElement('li');
+  incidents.forEach((incident, index) => {
+    const row = rows[index] || document.createElement('li');
     row.dataset.testid = 'incident-row';
     row.dataset.id = incident.id;
     row.className = `row ${incident.severity}`;
-    row.append(
+
+    const content = document.createDocumentFragment();
+    content.append(
       makeElement('span', 'id', incident.id),
       makeElement('span', 'sev', incident.severity),
       makeElement('span', 'what', `${incident.service} · ${incident.region} · ${incident.summary}`),
@@ -68,24 +70,26 @@ function render() {
 
     const time = makeElement('time', '', formatLocalTime(incident.openedAt));
     time.dateTime = incident.openedAt;
-    row.append(time);
+    content.append(time);
 
     if (ackedIds.has(incident.id)) {
       const mark = makeElement('span', 'acked', 'Acked');
       mark.dataset.testid = 'acked';
-      row.append(mark);
+      content.append(mark);
     } else {
       const button = makeElement('button', 'ack', pendingAcks.has(incident.id) ? 'Saving…' : 'Ack');
       button.type = 'button';
       button.dataset.testid = 'ack';
       button.dataset.id = incident.id;
       button.disabled = pendingAcks.has(incident.id);
-      row.append(button);
+      content.append(button);
     }
-    fragment.append(row);
-  }
 
-  list.replaceChildren(fragment);
+    row.replaceChildren(content);
+    if (!row.isConnected) list.append(row);
+  });
+
+  for (const row of rows.slice(incidents.length)) row.remove();
   empty.hidden = !loaded || incidents.length > 0;
 }
 
